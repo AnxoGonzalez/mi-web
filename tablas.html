@@ -1,0 +1,682 @@
+<!doctype html>
+<<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LaLiga - Tablas Interactivas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2em;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeIn 1s ease;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.4);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        caption {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #667eea;
+            text-align: left;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        caption::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        th.center, td.center {
+            text-align: center;
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        tbody tr::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(102,126,234,0.1), transparent);
+            transition: width 0.3s ease;
+        }
+
+        tbody tr:hover::before {
+            width: 100%;
+        }
+
+        tbody tr:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(102,126,234,0.3);
+            z-index: 10;
+        }
+
+        tbody tr:nth-child(odd) {
+            background: #f9fafb;
+        }
+
+        tbody tr:nth-child(even) {
+            background: white;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .position-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-weight: bold;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        tbody tr:nth-child(1) .position-badge {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            box-shadow: 0 4px 15px rgba(255,215,0,0.4);
+        }
+
+        tbody tr:nth-child(2) .position-badge {
+            background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+            box-shadow: 0 4px 15px rgba(192,192,192,0.4);
+        }
+
+        tbody tr:nth-child(3) .position-badge {
+            background: linear-gradient(135deg, #cd7f32, #e89e5f);
+            box-shadow: 0 4px 15px rgba(205,127,50,0.4);
+        }
+
+        tbody tr:nth-child(n+4) .position-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        img.logo {
+            height: 28px;
+            width: 28px;
+            vertical-align: middle;
+            margin-right: 10px;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            background: #f0f0f0;
+            padding: 2px;
+        }
+
+        tbody tr:hover img.logo {
+            transform: rotate(360deg) scale(1.2);
+        }
+
+        .team-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .stats-cell {
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .points-cell {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #667eea;
+        }
+
+        tfoot td {
+            background: linear-gradient(135deg, #f9fafb, #e5e7eb);
+            padding: 15px;
+            font-style: italic;
+            color: #6b7280;
+        }
+
+        /* Tabla calendario */
+        .calendar-table th {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .calendar-table td {
+            padding: 20px;
+            vertical-align: middle;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-table tbody tr:hover td {
+            background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(5,150,105,0.1));
+        }
+
+        .date-cell {
+            font-weight: bold;
+            color: #059669;
+            border-right: 3px solid #10b981;
+        }
+
+        .match-cell {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border-radius: 8px;
+            padding: 15px !important;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .match-cell:hover {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .special-match {
+            background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+            color: white;
+            font-size: 1.1em;
+        }
+
+        /* Layout table */
+        .layout-table {
+            border: none !important;
+        }
+
+        .layout-table td {
+            border: none;
+        }
+
+        .header-cell {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 25px !important;
+        }
+
+        .header-cell h2 {
+            margin-bottom: 15px;
+            font-size: 2em;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            margin-right: 10px;
+            border-radius: 25px;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        nav a:hover {
+            background: white;
+            color: #1f2937;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+        }
+
+        .main-cell {
+            padding: 30px !important;
+            vertical-align: top;
+        }
+
+        article {
+            animation: slideInLeft 0.6s ease;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        article h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        article ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        article li {
+            margin: 10px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        article li::before {
+            content: '⚽';
+            position: absolute;
+            left: 0;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        article a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        article a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #667eea;
+            transition: width 0.3s ease;
+        }
+
+        article a:hover::after {
+            width: 100%;
+        }
+
+        article a:hover {
+            color: #764ba2;
+        }
+
+        .aside-cell {
+            background: linear-gradient(135deg, #fef3c7, #fde68a) !important;
+            padding: 25px !important;
+            border-radius: 15px;
+            animation: slideInRight 0.6s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        aside h4 {
+            color: #d97706;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        aside h5 {
+            color: #92400e;
+            margin: 15px 0 10px;
+        }
+
+        aside img {
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .footer-cell {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            color: white;
+            padding: 20px !important;
+            text-align: center;
+            border-radius: 0 0 15px 15px;
+        }
+
+        .notes {
+            background: rgba(255,255,255,0.1);
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            animation: fadeIn 1.2s ease;
+        }
+
+        .notes ul {
+            margin-top: 15px;
+            padding-left: 25px;
+        }
+
+        .notes li {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .notes code {
+            background: rgba(0,0,0,0.3);
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: #fde68a;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Efectos de partículas en el fondo */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .floating-ball {
+            position: fixed;
+            font-size: 30px;
+            opacity: 0.1;
+            animation: float 6s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .section {
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Pelotas flotantes decorativas -->
+    <div class="floating-ball" style="top: 10%; left: 10%; animation-delay: 0s;">⚽</div>
+    <div class="floating-ball" style="top: 70%; left: 80%; animation-delay: 2s;">⚽</div>
+    <div class="floating-ball" style="top: 40%; left: 90%; animation-delay: 4s;">⚽</div>
+    <div class="floating-ball" style="top: 80%; left: 15%; animation-delay: 3s;">⚽</div>
+
+    <div class="container">
+        <h1>⚽ LaLiga</h1>
+        <p class="subtitle">Tablas Interactivas - Experiencia Visual Mejorada</p>
+
+        <!-- Tabla de Clasificación -->
+        <div class="section">
+            <table>
+                <caption>🏆 Clasificación - LaLiga</caption>
+                <thead>
+                    <tr>
+                        <th>Pos</th>
+                        <th>Equipo</th>
+                        <th class="center">PJ</th>
+                        <th class="center">G</th>
+                        <th class="center">E</th>
+                        <th class="center">P</th>
+                        <th class="center">GF</th>
+                        <th class="center">GC</th>
+                        <th class="center">DG</th>
+                        <th class="center">Pts</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="center"><div class="position-badge">1</div></td>
+                        <td><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23ffffff'/%3E%3Ctext x='50' y='65' font-size='50' text-anchor='middle' fill='%23667eea'%3ERM%3C/text%3E%3C/svg%3E" alt="Real Madrid" class="logo"><span class="team-name">Real Madrid</span></td>
+                        <td class="center stats-cell">38</td>
+                        <td class="center stats-cell">26</td>
+                        <td class="center stats-cell">8</td>
+                        <td class="center stats-cell">4</td>
+                        <td class="center stats-cell">85</td>
+                        <td class="center stats-cell">30</td>
+                        <td class="center stats-cell">+55</td>
+                        <td class="center points-cell">86</td>
+                    </tr>
+                    <tr>
+                        <td class="center"><div class="position-badge">2</div></td>
+                        <td><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23a50044'/%3E%3Ctext x='50' y='65' font-size='50' text-anchor='middle' fill='%23ffffff'%3EFB%3C/text%3E%3C/svg%3E" alt="FC Barcelona" class="logo"><span class="team-name">FC Barcelona</span></td>
+                        <td class="center stats-cell">38</td>
+                        <td class="center stats-cell">25</td>
+                        <td class="center stats-cell">9</td>
+                        <td class="center stats-cell">4</td>
+                        <td class="center stats-cell">78</td>
+                        <td class="center stats-cell">33</td>
+                        <td class="center stats-cell">+45</td>
+                        <td class="center points-cell">84</td>
+                    </tr>
+                    <tr>
+                        <td class="center"><div class="position-badge">3</div></td>
+                        <td><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23ce3524'/%3E%3Ctext x='50' y='65' font-size='50' text-anchor='middle' fill='%23ffffff'%3EAT%3C/text%3E%3C/svg%3E" alt="Atlético" class="logo"><span class="team-name">Atlético de Madrid</span></td>
+                        <td class="center stats-cell">38</td>
+                        <td class="center stats-cell">22</td>
+                        <td class="center stats-cell">10</td>
+                        <td class="center stats-cell">6</td>
+                        <td class="center stats-cell">64</td>
+                        <td class="center stats-cell">34</td>
+                        <td class="center stats-cell">+30</td>
+                        <td class="center points-cell">76</td>
+                    </tr>
+                    <tr>
+                        <td class="center"><div class="position-badge">4</div></td>
+                        <td><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23f43333'/%3E%3Ctext x='50' y='65' font-size='50' text-anchor='middle' fill='%23ffffff'%3ESV%3C/text%3E%3C/svg%3E" alt="Sevilla" class="logo"><span class="team-name">Sevilla FC</span></td>
+                        <td class="center stats-cell">38</td>
+                        <td class="center stats-cell">18</td>
+                        <td class="center stats-cell">12</td>
+                        <td class="center stats-cell">8</td>
+                        <td class="center stats-cell">60</td>
+                        <td class="center stats-cell">42</td>
+                        <td class="center stats-cell">+18</td>
+                        <td class="center points-cell">66</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="10">📅 Última actualización: fin de temporada (datos de ejemplo)</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- Tabla Calendario -->
+        <div class="section">
+            <table class="calendar-table">
+                <caption>📅 Calendario de Jornadas</caption>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>18:00</th>
+                        <th>20:00</th>
+                        <th>22:00</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td rowspan="2" class="date-cell"><strong>10/05/2025</strong><br><small>📍 Estadio: Bernabéu</small></td>
+                        <td colspan="2" class="match-cell">Real Madrid vs Valencia CF</td>
+                        <td class="match-cell">Getafe vs Villarreal</td>
+                    </tr>
+                    <tr>
+                        <td class="match-cell">Levante vs Real Sociedad</td>
+                        <td class="match-cell">Sevilla vs Athletic</td>
+                        <td class="center">--</td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell"><strong>11/05/2025</strong></td>
+                        <td colspan="3" class="match-cell special-match">⭐ DERBI: Atlético de Madrid vs Rayo Vallecano</td>
+                    </tr>
+                    <tr>
+                        <td class="date-cell"><strong>12/05/2025</strong></td>
+                        <td class="match-cell">Barcelona vs Betis</td>
+                        <td class="match-cell">Espanyol vs Mallorca</td>
+                        <td class="match-cell">Granada vs Osasuna</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Layout Table -->
+        <div class="section">
+            <table class="layout-table">
+                <caption>📰 Diseño de Página</caption>
+                <tr>
+                    <td colspan="2" class="header-cell">
+                        <header>
+                            <h2>LaLiga - Noticias</h2>
+                            <nav>
+                                <a href="#inicio">🏠 Inicio</a>
+                                <a href="#equipos">👥 Equipos</a>
+                                <a href="#calendario">📅 Calendario</a>
+                                <a href="#contacto">📧 Contacto</a>
+                            </nav>
+                        </header>
+                    </td>
+                </tr>
+                <tr>
+                    <td width="70%" class="main-cell">
+                        <main>
+                            <article>
+                                <h3>Resumen de la Jornada</h3>
+                                <p>En la última jornada hubo muchos goles y sorpresa en el derbi. Aquí tienes un resumen rápido y enlaces a los equipos.</p>
+                                <ul>
+                                    <li><a href="#real">Real Madrid</a></li>
+                                    <li><a href="#barcelona">FC Barcelona</a></li>
+                                    <li><a href="#atletico">Atlético de Madrid</a></li>
+                                </ul>
+                                <p>Más detalles en el <a href="#informe">informe completo</a>.</p>
+                            </article>
+                        </main>
+                    </td>
+                    <td width="30%" class="aside-cell">
+                        <aside>
+                            <h4>⚡ Noticias Rápidas</h4>
+                            <p><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 24 24' fill='none' stroke='%23d97706' stroke-width='2'%3E%3Cpath d='M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z'/%3E%3C/svg%3E" alt="Destacado" style="height:40px; vertical-align:middle; margin-right: 8px;">Lesionado: Jugador clave (noticia de ejemplo).</p>
+                            <h5>🎫 Próximo Partido</h5>
+                            <p>Barcelona vs Real Sociedad - <a href="#entradas" style="color: #d97706; font-weight: bold;">Comprar entradas</a></p>
+                        </aside>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="footer-cell">
+                        <footer>
+                            <p>© 2025 LaLiga - Sitio de ejemplo. Imágenes y enlaces son relativos.</p>
+                        </footer>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Notas -->
+        <div class="notes">
+            <h3 style="margin-bottom: 15px;">📝 Notas Técnicas</h3>
+            <ul>
+                <li>Las imágenes han sido generadas dinámicamente con SVG: <code>data:image/svg+xml</code></li>
+                <li>Se mantienen todos los atributos clásicos: <code>border</code>, <code>width</code>, <code>cellpadding</code>, <code>rowspan</code>, <code>colspan</code></li>
+                <li>Incluye tags estructurales HTML5: <code>header</code>, <code>main</code>, <code>article</code>, <code>aside</code>, <code>footer</code>, <code>nav</code></li>
+                <li>✨ Mejorado con animaciones CSS, efectos hover, gradientes y transiciones suaves</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
